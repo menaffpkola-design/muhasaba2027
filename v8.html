@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Muhasabah — 365-Day Journal</title>
+  <style>
+    :root {
+      --bg-base: #fdf6f8;
+      --bg-surface: #fffafc;
+      --bg-elevated: #faeef2;
+      --bg-input: #fffdfd;
+      --border: #ecccd6;
+      --border-subtle: #f4dde4;
+      --text-primary: #3b2630;
+      --text-secondary: #745463;
+      --text-muted: #9e7d8c;
+      --accent: #cf6f8d;
+      --accent-deep: #b25372;
+      --accent-soft: rgba(207, 111, 141, 0.14);
+      --accent-border: rgba(207, 111, 141, 0.42);
+      --petal-light: #f9d5e0;
+      --sage: #5f8d72;
+      --sage-soft: rgba(95, 141, 114, 0.16);
+      --late: #c76b6b;
+      --late-soft: rgba(199, 107, 107, 0.16);
+      --radius: 12px;
+      --shadow: 0 14px 34px rgba(136, 74, 96, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(248, 205, 219, 0.62) 0%, transparent 40%),
+        radial-gradient(circle at 88% 14%, rgba(252, 224, 233, 0.68) 0%, transparent 44%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Thick four-corner blooming Sakura tree branches */
+    .corner-branches {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .corner-branch {
+      position: absolute;
+      width: clamp(230px, 34vw, 440px);
+      height: auto;
+      opacity: 0.96;
+      filter: drop-shadow(0 10px 18px rgba(145, 72, 97, 0.14));
+      transform-origin: center;
+    }
+    .corner-branch.tl { top: -18px; left: -20px; animation: branchSwayTL 7s ease-in-out infinite; }
+    .corner-branch.tr { top: -18px; right: -20px; transform: scaleX(-1); animation: branchSwayTR 7.6s ease-in-out infinite; }
+    .corner-branch.bl { bottom: -18px; left: -20px; transform: scaleY(-1); animation: branchSwayBL 8s ease-in-out infinite; }
+    .corner-branch.br { bottom: -18px; right: -20px; transform: scale(-1, -1); animation: branchSwayBR 7.4s ease-in-out infinite; }
+
+    @keyframes branchSwayTL {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+    @keyframes branchSwayTR {
+      0%, 100% { transform: scaleX(-1) rotate(0deg); }
+      50% { transform: scaleX(-1) rotate(1.6deg); }
+    }
+    @keyframes branchSwayBL {
+      0%, 100% { transform: scaleY(-1) rotate(0deg); }
+      50% { transform: scaleY(-1) rotate(1.6deg); }
+    }
+    @keyframes branchSwayBR {
+      0%, 100% { transform: scale(-1, -1) rotate(0deg); }
+      50% { transform: scale(-1, -1) rotate(1.6deg); }
+    }
+
+    /* Constant falling blossom shower */
+    .petal-field {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+    .falling-flower {
+      position: absolute;
+      top: -36px;
+      left: var(--x, 50%);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: flowerFall var(--dur, 9s) linear var(--delay, 0s) infinite;
+    }
+    .falling-petal {
+      position: absolute;
+      top: -24px;
+      left: var(--x, 50%);
+      width: var(--w, 13px);
+      height: var(--h, 9px);
+      border-radius: 100% 0 100% 100%;
+      background: var(--petal-bg, linear-gradient(135deg, #ffe6ef 0%, #f4a9c2 100%));
+      opacity: 0.85;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: flowerFall var(--dur, 8s) linear var(--delay, 0s) infinite;
+    }
+    @keyframes flowerFall {
+      0% {
+        transform: translate3d(0, -32px, 0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      10% { opacity: 0.92; }
+      50% {
+        transform: translate3d(var(--drift, 48px), 52vh, 0) rotate(190deg) scale(1.04);
+        opacity: 0.86;
+      }
+      90% { opacity: 0.72; }
+      100% {
+        transform: translate3d(calc(var(--drift, 48px) * -0.45), 108vh, 0) rotate(380deg) scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    /* Small peeking panda + prayer reactions */
+    .peeking-panda {
+      position: fixed;
+      left: 24px;
+      bottom: -8px;
+      width: 96px;
+      height: 82px;
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 16px rgba(59, 38, 48, 0.18));
+      transform-origin: bottom center;
+      animation: pandaPeek 4.8s ease-in-out infinite;
+    }
+    @keyframes pandaPeek {
+      0%, 100% { transform: translateY(22px) rotate(-3deg); }
+      45%, 65% { transform: translateY(0px) rotate(2deg); }
+    }
+    .peeking-panda.is-jumping {
+      animation: pandaJump 0.65s cubic-bezier(0.28, 1.35, 0.42, 1) 1;
+    }
+    @keyframes pandaJump {
+      0%   { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+      20%  { transform: translateY(6px) scale(1.08, 0.9) rotate(-3deg); }
+      52%  { transform: translateY(-34px) scale(0.95, 1.07) rotate(4deg); }
+      78%  { transform: translateY(2px) scale(1.05, 0.94) rotate(-2deg); }
+      100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+    }
+    .peeking-panda.is-sad {
+      animation: pandaSadWobble 0.75s ease-in-out 1;
+    }
+    @keyframes pandaSadWobble {
+      0%   { transform: translateY(0px) rotate(0deg); }
+      22%  { transform: translateY(10px) rotate(-6deg); }
+      48%  { transform: translateY(12px) rotate(5deg); }
+      74%  { transform: translateY(8px) rotate(-3deg); }
+      100% { transform: translateY(6px) rotate(-2deg); }
+    }
+    .peeking-panda .panda-brow,
+    .peeking-panda .panda-tear {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .peeking-panda.mood-sad .panda-brow,
+    .peeking-panda.mood-sad .panda-tear {
+      opacity: 1;
+    }
+
+    #coverOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top, rgba(255, 224, 234, 0.95) 0%, rgba(248, 226, 233, 0.96) 55%, rgba(235, 205, 216, 0.98) 100%);
+      backdrop-filter: blur(6px);
+      perspective: 1600px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #coverOverlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .notebook-cover {
+      width: min(440px, 100%);
+      min-height: 520px;
+      background: linear-gradient(155deg, #fff9fb 0%, #fcebf1 58%, #f6dce5 100%);
+      border: 1px solid var(--accent-border);
+      border-left: 14px solid #dfa3b7;
+      border-radius: 6px 16px 16px 6px;
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,0.8);
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-origin: left center;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .notebook-cover::before {
+      content: "❀";
+      position: absolute;
+      right: -18px;
+      top: -22px;
+      font-size: 160px;
+      color: rgba(217, 122, 150, 0.14);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .notebook-cover::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(207, 111, 141, 0.32);
+      border-radius: 4px 12px 12px 4px;
+      pointer-events: none;
+    }
+    #coverOverlay.opening .notebook-cover {
+      transform: rotateY(-108deg);
+    }
+    .cover-kicker {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      font-weight: 700;
+    }
+    .cover-title {
+      margin: 10px 0 8px;
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .cover-sub {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin: 0;
+    }
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-deep);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 20px;
+      width: fit-content;
+    }
+    .open-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(178, 83, 114, 0.35);
+      background: linear-gradient(180deg, #e78ca8 0%, #cf6f8d 100%);
+      color: #fffdfd;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(207, 111, 141, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .open-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+
+    .app {
+      position: relative;
+      z-index: 6;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 96px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 250, 252, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand h1::before {
+      content: "✿";
+      color: var(--accent);
+      font-size: 18px;
+    }
+    .brand .pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      border: 1px solid var(--accent-border);
+      font-weight: 600;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab-bar {
+      display: inline-flex;
+      gap: 8px;
+      background: rgba(255, 250, 252, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(136, 74, 96, 0.06);
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #e588a5 0%, var(--accent) 100%);
+      color: #fffdfd;
+      border-color: var(--accent-deep);
+      box-shadow: 0 4px 12px rgba(207, 111, 141, 0.24);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #f6dfe7; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(180deg, #e588a5 0%, var(--accent) 100%);
+      color: #fffdfd;
+      border-color: var(--accent-deep);
+    }
+    .btn-primary:hover { filter: brightness(1.04); background: var(--accent); }
+    .btn-sage {
+      background: var(--sage-soft);
+      border-color: rgba(95, 141, 114, 0.45);
+      color: #2f5940;
+    }
+
+    .progress-strip {
+      background: rgba(255, 250, 252, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      box-shadow: 0 6px 18px rgba(136, 74, 96, 0.06);
+    }
+    .progress-track {
+      flex: 1 1 220px;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sage), #f2b5c8, var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .card {
+      grid-column: span 6;
+      background: rgba(255, 250, 252, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(136, 74, 96, 0.07);
+    }
+    .card.full { grid-column: span 12; }
+    .card.third { grid-column: span 4; }
+    @media (max-width: 860px) {
+      .card, .card.third { grid-column: span 12; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--accent-deep);
+    }
+    .card-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(207, 111, 141, 0.14);
+    }
+    textarea { min-height: 88px; resize: vertical; }
+
+    .profile-box {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 24px;
+      color: var(--accent-deep);
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .avatar.has-img img { display: block; }
+    .avatar.has-img span { display: none; }
+
+    .prayer-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .prayer-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .prayer-name {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .prayer-status-row {
+      display: flex;
+      gap: 6px;
+    }
+    .prayer-btn {
+      flex: 1;
+      padding: 5px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      cursor: pointer;
+    }
+    .prayer-btn.active-done {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: #2c5b40;
+      font-weight: 700;
+    }
+    .prayer-btn.active-late {
+      background: var(--late-soft);
+      border-color: var(--late);
+      color: #8f3a3a;
+      font-weight: 700;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .range-val {
+      min-width: 46px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--accent-deep);
+    }
+
+    .gym-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-value { font-size: 22px; font-weight: 700; color: var(--accent-deep); margin-top: 2px; }
+
+    .save-bar {
+      margin-top: 18px;
+      background: rgba(255, 250, 252, 0.95);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .toggle-label input { accent-color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 38, 48, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(760px, 100%);
+      max-height: 85vh;
+      overflow: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18px, 1fr));
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      font-size: 0;
+    }
+    .heat-cell.saved { background: rgba(95, 141, 114, 0.45); border-color: var(--sage); }
+    .heat-cell.full-salah { background: var(--accent); border-color: var(--accent-deep); }
+    .heat-cell.active { outline: 2px solid var(--text-primary); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .toast.show { display: flex; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Thick blooming pink-flower Sakura tree branches in all 4 corners -->
+  <div class="corner-branches" aria-hidden="true">
+    <svg class="corner-branch tl" viewBox="0 0 420 340" fill="none">
+      <path d="M-24 10 Q92 48 188 118 Q266 175 348 278" stroke="#6f4653" stroke-width="24" stroke-linecap="round"/>
+      <path d="M76 46 Q128 24 198 22" stroke="#7d505e" stroke-width="13" stroke-linecap="round"/>
+      <path d="M168 104 Q236 74 316 86" stroke="#7d505e" stroke-width="11" stroke-linecap="round"/>
+      <path d="M118 72 Q96 142 128 214" stroke="#7d505e" stroke-width="10" stroke-linecap="round"/>
+      <path d="M236 156 Q298 158 364 194" stroke="#6f4653" stroke-width="9" stroke-linecap="round"/>
+      <g fill="#ffdbe7"><circle cx="48" cy="36" r="22"/><circle cx="84" cy="24" r="24"/><circle cx="128" cy="20" r="25"/><circle cx="176" cy="24" r="24"/><circle cx="226" cy="34" r="20"/></g>
+      <g fill="#f7b7cd"><circle cx="104" cy="54" r="23"/><circle cx="156" cy="56" r="26"/><circle cx="208" cy="68" r="24"/><circle cx="266" cy="82" r="25"/><circle cx="318" cy="96" r="22"/></g>
+      <g fill="#e98aa9"><circle cx="192" cy="112" r="24"/><circle cx="244" cy="134" r="25"/><circle cx="294" cy="168" r="24"/><circle cx="338" cy="212" r="22"/><circle cx="366" cy="258" r="19"/></g>
+      <g fill="#ffe8f0"><circle cx="72" cy="88" r="20"/><circle cx="108" cy="134" r="22"/><circle cx="122" cy="186" r="20"/><circle cx="176" cy="158" r="21"/><circle cx="228" cy="196" r="20"/></g>
+      <g transform="translate(156 56)" fill="#fff2f7"><circle cy="-12" r="9"/><circle cx="11" cy="-4" r="9"/><circle cx="7" cy="10" r="9"/><circle cx="-7" cy="10" r="9"/><circle cx="-11" cy="-4" r="9"/><circle r="4.5" fill="#c95b7e"/></g>
+      <g transform="translate(266 82)" fill="#fff2f7"><circle cy="-11" r="8.5"/><circle cx="10" cy="-3.5" r="8.5"/><circle cx="6.5" cy="9" r="8.5"/><circle cx="-6.5" cy="9" r="8.5"/><circle cx="-10" cy="-3.5" r="8.5"/><circle r="4" fill="#c95b7e"/></g>
+      <g transform="translate(294 168)" fill="#ffe4ee"><circle cy="-11" r="8.5"/><circle cx="10" cy="-3.5" r="8.5"/><circle cx="6.5" cy="9" r="8.5"/><circle cx="-6.5" cy="9" r="8.5"/><circle cx="-10" cy="-3.5" r="8.5"/><circle r="4" fill="#b2476a"/></g>
+    </svg>
+
+    <svg class="corner-branch tr" viewBox="0 0 420 340" fill="none">
+      <path d="M-24 10 Q92 48 188 118 Q266 175 348 278" stroke="#6f4653" stroke-width="24" stroke-linecap="round"/>
+      <path d="M76 46 Q128 24 198 22" stroke="#7d505e" stroke-width="13" stroke-linecap="round"/>
+      <path d="M168 104 Q236 74 316 86" stroke="#7d505e" stroke-width="11" stroke-linecap="round"/>
+      <path d="M118 72 Q96 142 128 214" stroke="#7d505e" stroke-width="10" stroke-linecap="round"/>
+      <g fill="#ffdbe7"><circle cx="48" cy="36" r="22"/><circle cx="84" cy="24" r="24"/><circle cx="128" cy="20" r="25"/><circle cx="176" cy="24" r="24"/><circle cx="226" cy="34" r="20"/></g>
+      <g fill="#f7b7cd"><circle cx="104" cy="54" r="23"/><circle cx="156" cy="56" r="26"/><circle cx="208" cy="68" r="24"/><circle cx="266" cy="82" r="25"/><circle cx="318" cy="96" r="22"/></g>
+      <g fill="#e98aa9"><circle cx="192" cy="112" r="24"/><circle cx="244" cy="134" r="25"/><circle cx="294" cy="168" r="24"/><circle cx="338" cy="212" r="22"/></g>
+      <g fill="#ffe8f0"><circle cx="72" cy="88" r="20"/><circle cx="108" cy="134" r="22"/><circle cx="176" cy="158" r="21"/></g>
+      <g transform="translate(156 56)" fill="#fff2f7"><circle cy="-12" r="9"/><circle cx="11" cy="-4" r="9"/><circle cx="7" cy="10" r="9"/><circle cx="-7" cy="10" r="9"/><circle cx="-11" cy="-4" r="9"/><circle r="4.5" fill="#c95b7e"/></g>
+      <g transform="translate(266 82)" fill="#fff2f7"><circle cy="-11" r="8.5"/><circle cx="10" cy="-3.5" r="8.5"/><circle cx="6.5" cy="9" r="8.5"/><circle cx="-6.5" cy="9" r="8.5"/><circle cx="-10" cy="-3.5" r="8.5"/><circle r="4" fill="#c95b7e"/></g>
+    </svg>
+
+    <svg class="corner-branch bl" viewBox="0 0 420 340" fill="none">
+      <path d="M-24 10 Q92 48 188 118 Q266 175 348 278" stroke="#6f4653" stroke-width="24" stroke-linecap="round"/>
+      <path d="M168 104 Q236 74 316 86" stroke="#7d505e" stroke-width="11" stroke-linecap="round"/>
+      <path d="M118 72 Q96 142 128 214" stroke="#7d505e" stroke-width="10" stroke-linecap="round"/>
+      <g fill="#ffdbe7"><circle cx="48" cy="36" r="22"/><circle cx="84" cy="24" r="24"/><circle cx="128" cy="20" r="25"/><circle cx="176" cy="24" r="24"/></g>
+      <g fill="#f7b7cd"><circle cx="104" cy="54" r="23"/><circle cx="156" cy="56" r="26"/><circle cx="208" cy="68" r="24"/><circle cx="266" cy="82" r="25"/></g>
+      <g fill="#e98aa9"><circle cx="192" cy="112" r="24"/><circle cx="244" cy="134" r="25"/><circle cx="294" cy="168" r="24"/></g>
+      <g transform="translate(156 56)" fill="#fff2f7"><circle cy="-12" r="9"/><circle cx="11" cy="-4" r="9"/><circle cx="7" cy="10" r="9"/><circle cx="-7" cy="10" r="9"/><circle cx="-11" cy="-4" r="9"/><circle r="4.5" fill="#c95b7e"/></g>
+    </svg>
+
+    <svg class="corner-branch br" viewBox="0 0 420 340" fill="none">
+      <path d="M-24 10 Q92 48 188 118 Q266 175 348 278" stroke="#6f4653" stroke-width="24" stroke-linecap="round"/>
+      <path d="M76 46 Q128 24 198 22" stroke="#7d505e" stroke-width="13" stroke-linecap="round"/>
+      <path d="M168 104 Q236 74 316 86" stroke="#7d505e" stroke-width="11" stroke-linecap="round"/>
+      <g fill="#ffdbe7"><circle cx="48" cy="36" r="22"/><circle cx="84" cy="24" r="24"/><circle cx="128" cy="20" r="25"/><circle cx="176" cy="24" r="24"/></g>
+      <g fill="#f7b7cd"><circle cx="104" cy="54" r="23"/><circle cx="156" cy="56" r="26"/><circle cx="208" cy="68" r="24"/><circle cx="266" cy="82" r="25"/></g>
+      <g fill="#e98aa9"><circle cx="192" cy="112" r="24"/><circle cx="244" cy="134" r="25"/><circle cx="294" cy="168" r="24"/></g>
+      <g transform="translate(266 82)" fill="#fff2f7"><circle cy="-11" r="8.5"/><circle cx="10" cy="-3.5" r="8.5"/><circle cx="6.5" cy="9" r="8.5"/><circle cx="-6.5" cy="9" r="8.5"/><circle cx="-10" cy="-3.5" r="8.5"/><circle r="4" fill="#c95b7e"/></g>
+    </svg>
+  </div>
+
+  <!-- Constant falling pink flowers & petals -->
+  <div class="petal-field" id="petalField" aria-hidden="true"></div>
+
+  <!-- Small peeking panda -->
+  <svg class="peeking-panda" id="peekingPanda" viewBox="0 0 120 100" aria-hidden="true">
+    <circle cx="30" cy="28" r="14" fill="#36282e"/>
+    <circle cx="90" cy="28" r="14" fill="#36282e"/>
+    <ellipse cx="60" cy="56" rx="38" ry="33" fill="#fffdfd" stroke="#36282e" stroke-width="3"/>
+    <ellipse cx="44" cy="54" rx="10" ry="12" transform="rotate(-14 44 54)" fill="#36282e"/>
+    <ellipse cx="76" cy="54" rx="10" ry="12" transform="rotate(14 76 54)" fill="#36282e"/>
+    <circle id="pandaEyeL" cx="45" cy="52" r="3.2" fill="#fff"/>
+    <circle id="pandaEyeR" cx="75" cy="52" r="3.2" fill="#fff"/>
+    <path class="panda-brow" id="pandaBrowL" d="M35 41 L51 45" stroke="#36282e" stroke-width="2.5" stroke-linecap="round"/>
+    <path class="panda-brow" id="pandaBrowR" d="M85 41 L69 45" stroke="#36282e" stroke-width="2.5" stroke-linecap="round"/>
+    <path class="panda-tear" id="pandaTear" d="M83 60 Q86 66 83 70 Q80 66 83 60 Z" fill="#89c4f4"/>
+    <ellipse cx="34" cy="67" rx="6" ry="3.8" fill="#f5a9c0" opacity="0.8"/>
+    <ellipse cx="86" cy="67" rx="6" ry="3.8" fill="#f5a9c0" opacity="0.8"/>
+    <ellipse cx="60" cy="63" rx="5.5" ry="3.8" fill="#36282e"/>
+    <path id="pandaMouth" d="M53 70 Q60 76 67 70" stroke="#36282e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div id="coverOverlay" role="dialog" aria-modal="true" aria-label="2027 Muhasabah Notebook Cover">
+    <div class="notebook-cover">
+      <div>
+        <div class="cover-kicker">Bismillah • 365-Day Muhasabah</div>
+        <h2 class="cover-title">2027 Journal</h2>
+        <p class="cover-sub">Calm self-accountability, Salah tracking, reflection, and daily planning in warm charcoal &amp; amber.</p>
+        <div class="cover-badge">Day 1 → Day 365 • Offline LocalStorage</div>
+      </div>
+      <div>
+        <button id="openCoverBtn" class="open-btn" type="button">Open Notebook</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>2027 Muhasabah <span class="pill" id="dayBadge">Day 1 / 365</span></h1>
+        <p id="dateMeta">Thursday, Jan 1, 2027 • Live Clock: --:--:--</p>
+      </div>
+      <div class="nav-controls">
+        <button class="btn" id="prevDayBtn" type="button">← Prev</button>
+        <button class="btn" id="todayBtn" type="button">Jan 1 / Today</button>
+        <button class="btn" id="nextDayBtn" type="button">Next →</button>
+        <button class="btn" id="overviewBtn" type="button">365 Overview</button>
+        <button class="btn" id="exportBtn" type="button">Export JSON</button>
+        <button class="btn" id="importBtn" type="button">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <nav class="tab-bar" aria-label="Journal Sections">
+      <button class="tab-btn active" id="tabJournalBtn" data-tab="journal" type="button">Journal</button>
+      <button class="tab-btn" id="tabGymBtn" data-tab="gym" type="button">Gym</button>
+    </nav>
+
+    <div class="progress-strip">
+      <span>Logged Days: <strong id="loggedCount">0</strong> / 365</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="saveStatus">Draft ready</span>
+    </div>
+
+    <!-- JOURNAL TAB -->
+    <main class="grid" id="journalTab">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">1–3. Day, Date &amp; Time</h2>
+          <span class="card-tag">Auto-synced</span>
+        </div>
+        <div class="field-row">
+          <div>
+            <label for="daySelect">Day (1–365)</label>
+            <select id="daySelect"></select>
+          </div>
+          <div>
+            <label for="dateInput">Gregorian Date</label>
+            <input type="date" id="dateInput" />
+          </div>
+          <div>
+            <label for="timeInput">Entry Time</label>
+            <input type="time" id="timeInput" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">4. Profile</h2>
+          <span class="card-tag">Saved across all days</span>
+        </div>
+        <div class="profile-box">
+          <div class="avatar" id="avatarBox">
+            <img id="avatarImg" alt="Profile photo" />
+            <span id="avatarInitials">M</span>
+          </div>
+          <div style="flex:1; min-width:190px;">
+            <div class="field-row">
+              <div>
+                <label for="profileName">Name</label>
+                <input type="text" id="profileName" placeholder="Your name" />
+              </div>
+              <div>
+                <label for="photoInput">Photo</label>
+                <input type="file" id="photoInput" accept="image/*" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">5–6. Mood &amp; Relationship Status</h2>
+        </div>
+        <div class="field-row">
+          <div>
+            <label for="moodSelect">Mood Status</label>
+            <select id="moodSelect">
+              <option value="">Select mood</option>
+              <option>Calm &amp; Grateful</option>
+              <option>Focused</option>
+              <option>Reflective</option>
+              <option>Tired</option>
+              <option>Anxious</option>
+              <option>Low</option>
+            </select>
+          </div>
+          <div>
+            <label for="relationshipSelect">Relationship Status</label>
+            <select id="relationshipSelect">
+              <option value="">Select status</option>
+              <option>Harmonious</option>
+              <option>Supportive</option>
+              <option>Quiet / Distant</option>
+              <option>Needs Repair</option>
+              <option>Single / Private</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">11–12. Awaken, Sleep &amp; Duration</h2>
+          <span class="card-tag" id="sleepDurationLabel">Duration: --</span>
+        </div>
+        <div class="field-row">
+          <div>
+            <label for="wakeTime">Awaken Time</label>
+            <input type="time" id="wakeTime" />
+          </div>
+          <div>
+            <label for="sleepTime">Sleep Time</label>
+            <input type="time" id="sleepTime" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card full">
+        <div class="card-head">
+          <h2 class="card-title">9. Prayer Bar (5 Waqts)</h2>
+          <span class="card-tag">Toggle On Time or Late / Qaza</span>
+        </div>
+        <div class="prayer-summary" id="prayerSummary">Done: 0/5 • Late/Qaza: 0 • Pending: 5</div>
+        <div class="prayer-grid" id="prayerGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">7. Good Doings (Hasanath)</h2>
+        </div>
+        <textarea id="goodDoings" placeholder="Charity, kindness, Quran, helping family..."></textarea>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">8. Wrong Doings (Tawbah)</h2>
+        </div>
+        <textarea id="wrongDoings" placeholder="Mistakes to seek forgiveness for and avoid..."></textarea>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">10. What Have I Eaten</h2>
+        </div>
+        <textarea id="mealsInput" placeholder="Breakfast, lunch, dinner, snacks, water..."></textarea>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">13. Personal Note</h2>
+        </div>
+        <textarea id="personalNote" placeholder="Write your diary reflection for today..."></textarea>
+      </section>
+
+      <section class="card third">
+        <div class="card-head">
+          <h2 class="card-title">14. Improvement</h2>
+        </div>
+        <textarea id="improvementInput" placeholder="One thing to sharpen tomorrow..."></textarea>
+      </section>
+
+      <section class="card third">
+        <div class="card-head">
+          <h2 class="card-title">15. Overall Energy</h2>
+        </div>
+        <label for="energyRange">Energy Level (1–10)</label>
+        <div class="range-wrap">
+          <input type="range" id="energyRange" min="1" max="10" value="5" />
+          <span class="range-val" id="energyVal">5/10</span>
+        </div>
+      </section>
+
+      <section class="card third">
+        <div class="card-head">
+          <h2 class="card-title">16. Study Duration</h2>
+        </div>
+        <label for="studyMinutes">Minutes Studied</label>
+        <input type="number" id="studyMinutes" min="0" max="1440" step="5" placeholder="e.g. 120" />
+      </section>
+
+      <section class="card full">
+        <div class="card-head">
+          <h2 class="card-title">17. Next Day's Plan</h2>
+          <span class="card-tag">Carries over into next day's note starter if empty</span>
+        </div>
+        <textarea id="nextDayPlan" placeholder="Top priorities, Fajr goal, study blocks..."></textarea>
+      </section>
+
+      <section class="card full">
+        <div class="card-head">
+          <h2 class="card-title">18. Quran Reading</h2>
+          <label class="toggle-label">
+            <input type="checkbox" id="quranReadToggle" />
+            Read Quran today
+          </label>
+        </div>
+        <div class="field-row">
+          <div>
+            <label for="quranSurah">Surah</label>
+            <select id="quranSurah"></select>
+          </div>
+          <div>
+            <label for="quranJuz">Juz / Para</label>
+            <input type="number" id="quranJuz" min="1" max="30" placeholder="1–30" />
+          </div>
+          <div>
+            <label for="quranAyah">Ayah Range / Pages</label>
+            <input type="text" id="quranAyah" placeholder="e.g. 1–20 or 2 pages" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="quranNote">Reflection / Tafsir Note</label>
+          <textarea id="quranNote" placeholder="Key lesson or verse that stood out today..."></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- GYM TAB -->
+    <section class="grid" id="gymTab" hidden>
+      <section class="card full">
+        <div class="card-head">
+          <h2 class="card-title">Daily Gym Log</h2>
+          <span class="card-tag" id="gymDayLabel">Day 1</span>
+        </div>
+        <div class="gym-stats">
+          <div class="stat-box">
+            <div class="stat-label">Today's Gym Time</div>
+            <div class="stat-value" id="gymTodayStat">0 min</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total 2027 Gym Time</div>
+            <div class="stat-value" id="gymTotalStat">0 min</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Gym Days Logged</div>
+            <div class="stat-value" id="gymDaysStat">0</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label for="gymMinutes">Gym Duration (minutes)</label>
+            <input type="number" id="gymMinutes" min="0" max="600" step="5" placeholder="e.g. 60" />
+          </div>
+          <div>
+            <label for="gymFocus">Session Focus</label>
+            <select id="gymFocus">
+              <option value="">Select focus</option>
+              <option>Strength / Weights</option>
+              <option>Cardio &amp; Conditioning</option>
+              <option>Push / Pull / Legs</option>
+              <option>Mobility &amp; Stretching</option>
+              <option>Rest / Active Recovery</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="gymNotes">Exercises &amp; Notes</label>
+          <textarea id="gymNotes" placeholder="Sets, reps, PRs, how your body felt..."></textarea>
+        </div>
+      </section>
+    </section>
+
+    <div class="save-bar">
+      <label class="toggle-label">
+        <input type="checkbox" id="autoAdvanceToggle" checked />
+        Auto-advance to next day after saving
+      </label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="clearDayBtn" type="button">Clear Day</button>
+        <button class="btn btn-primary" id="saveDayBtn" type="button">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="overviewModal">
+    <div class="modal">
+      <div class="card-head">
+        <h2 class="card-title">365-Day Overview (2027)</h2>
+        <button class="btn" id="closeModalBtn" type="button">Close</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-secondary); margin:0 0 8px;">
+        Sage = Saved entry • Sakura Rose = All 5 prayers recorded • Click any square to jump.
+      </p>
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText">Saved</span>
+    <button class="btn btn-sage" id="toastNextBtn" type="button" style="display:none;">Go to Day →</button>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "muhasabah_2027_entries_v1";
+      const PROFILE_KEY = "muhasabah_2027_profile_v1";
+      const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+      const SURAHS = [
+        "1. Al-Fatihah", "2. Al-Baqarah", "3. Ali 'Imran", "4. An-Nisa", "5. Al-Ma'idah",
+        "6. Al-An'am", "7. Al-A'raf", "8. Al-Anfal", "9. At-Tawbah", "10. Yunus",
+        "11. Hud", "12. Yusuf", "13. Ar-Ra'd", "14. Ibrahim", "15. Al-Hijr",
+        "16. An-Nahl", "17. Al-Isra", "18. Al-Kahf", "19. Maryam", "20. Ta-Ha",
+        "21. Al-Anbiya", "22. Al-Hajj", "23. Al-Mu'minun", "24. An-Nur", "25. Al-Furqan",
+        "26. Ash-Shu'ara", "27. An-Naml", "28. Al-Qasas", "29. Al-'Ankabut", "30. Ar-Rum",
+        "31. Luqman", "32. As-Sajdah", "33. Al-Ahzab", "34. Saba", "35. Fatir",
+        "36. Ya-Sin", "37. As-Saffat", "38. Sad", "39. Az-Zumar", "40. Ghafir",
+        "41. Fussilat", "42. Ash-Shura", "43. Az-Zukhruf", "44. Ad-Dukhan", "45. Al-Jathiyah",
+        "46. Al-Ahqaf", "47. Muhammad", "48. Al-Fath", "49. Al-Hujurat", "50. Qaf",
+        "51. Adh-Dhariyat", "52. At-Tur", "53. An-Najm", "54. Al-Qamar", "55. Ar-Rahman",
+        "56. Al-Waqi'ah", "57. Al-Hadid", "58. Al-Mujadila", "59. Al-Hashr", "60. Al-Mumtahanah",
+        "61. As-Saff", "62. Al-Jumu'ah", "63. Al-Munafiqun", "64. At-Taghabun", "65. At-Talaq",
+        "66. At-Tahrim", "67. Al-Mulk", "68. Al-Qalam", "69. Al-Haqqah", "70. Al-Ma'arij",
+        "71. Nuh", "72. Al-Jinn", "73. Al-Muzzammil", "74. Al-Muddaththir", "75. Al-Qiyamah",
+        "76. Al-Insan", "77. Al-Mursalat", "78. An-Naba", "79. An-Nazi'at", "80. 'Abasa",
+        "81. At-Takwir", "82. Al-Infitar", "83. Al-Mutaffifin", "84. Al-Inshiqaq", "85. Al-Buruj",
+        "86. At-Tariq", "87. Al-A'la", "88. Al-Ghashiyah", "89. Al-Fajr", "90. Al-Balad",
+        "91. Ash-Shams", "92. Al-Layl", "93. Ad-Duha", "94. Ash-Sharh", "95. At-Tin",
+        "96. Al-'Alaq", "97. Al-Qadr", "98. Al-Bayyinah", "99. Az-Zalzalah", "100. Al-'Adiyat",
+        "101. Al-Qari'ah", "102. At-Takathur", "103. Al-'Asr", "104. Al-Humazah", "105. Al-Fil",
+        "106. Quraysh", "107. Al-Ma'un", "108. Al-Kawthar", "109. Al-Kafirun", "110. An-Nasr",
+        "111. Al-Masad", "112. Al-Ikhlas", "113. Al-Falaq", "114. An-Nas"
+      ];
+
+      let currentDay = 1;
+      let currentTab = "journal";
+      let entries = loadJSON(STORAGE_KEY, {});
+      let profile = loadJSON(PROFILE_KEY, { name: "", photo: "" });
+
+      const $ = (id) => document.getElementById(id);
+
+      function triggerPandaReaction(mood) {
+        const panda = $("peekingPanda");
+        const mouth = $("pandaMouth");
+        if (!panda || !mouth) return;
+
+        panda.classList.remove("is-jumping", "is-sad", "mood-sad", "mood-happy");
+        void panda.offsetWidth; // restart CSS animation cleanly
+
+        if (mood === "happy") {
+          mouth.setAttribute("d", "M51 68 Q60 80 69 68");
+          panda.classList.add("mood-happy", "is-jumping");
+          clearTimeout(triggerPandaReaction._t);
+          triggerPandaReaction._t = setTimeout(() => {
+            panda.classList.remove("is-jumping");
+          }, 700);
+        } else if (mood === "sad") {
+          mouth.setAttribute("d", "M52 75 Q60 66 68 75");
+          panda.classList.add("mood-sad", "is-sad");
+        } else {
+          mouth.setAttribute("d", "M53 70 Q60 76 67 70");
+        }
+      }
+
+      function syncPandaFromPrayers(prayers) {
+        const vals = PRAYERS.map((p) => (prayers && prayers[p]) || "pending");
+        const hasLate = vals.includes("late");
+        const hasDone = vals.includes("done");
+        const panda = $("peekingPanda");
+        const mouth = $("pandaMouth");
+        if (!panda || !mouth) return;
+
+        panda.classList.remove("mood-sad", "mood-happy", "is-sad");
+        if (hasLate) {
+          mouth.setAttribute("d", "M52 75 Q60 66 68 75");
+          panda.classList.add("mood-sad");
+        } else if (hasDone) {
+          mouth.setAttribute("d", "M51 68 Q60 80 69 68");
+          panda.classList.add("mood-happy");
+        } else {
+          mouth.setAttribute("d", "M53 70 Q60 76 67 70");
+        }
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      function seedFallingBlossoms() {
+        const field = $("petalField");
+        if (!field) return;
+        const colors = ["#ffe6ef", "#fbc7da", "#f49ebb", "#fff2f7", "#f7b7cd"];
+        const petalGradients = [
+          "linear-gradient(135deg, #ffe9f1 0%, #f4a9c2 100%)",
+          "linear-gradient(135deg, #fff4f8 0%, #f8c6d8 100%)",
+          "linear-gradient(135deg, #f9c8da 0%, #e689a9 100%)"
+        ];
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < 64; i++) {
+          const flower = document.createElement("div");
+          flower.className = "falling-flower";
+          flower.style.setProperty("--x", `${((i * 7.91) + (i % 5) * 1.7) % 100}%`);
+          flower.style.setProperty("--dur", `${6.2 + (i % 7) * 1.25}s`);
+          flower.style.setProperty("--delay", `${-((i * 0.42) % 12).toFixed(2)}s`);
+          flower.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (24 + (i % 6) * 15)}px`);
+          const color = colors[i % colors.length];
+          const centerColor = i % 3 === 0 ? "#b2476a" : "#cf6f8d";
+          const size = 14 + (i % 4) * 5;
+          flower.innerHTML = `
+            <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none">
+              <ellipse cx="16" cy="7" rx="5.5" ry="7.5" fill="${color}"/>
+              <ellipse cx="24.5" cy="13" rx="5.5" ry="7.5" transform="rotate(72 24.5 13)" fill="${color}"/>
+              <ellipse cx="21" cy="23.5" rx="5.5" ry="7.5" transform="rotate(144 21 23.5)" fill="${color}"/>
+              <ellipse cx="11" cy="23.5" rx="5.5" ry="7.5" transform="rotate(216 11 23.5)" fill="${color}"/>
+              <ellipse cx="7.5" cy="13" rx="5.5" ry="7.5" transform="rotate(288 7.5 13)" fill="${color}"/>
+              <circle cx="16" cy="16" r="3" fill="${centerColor}"/>
+            </svg>
+          `;
+          frag.appendChild(flower);
+        }
+
+        for (let i = 0; i < 86; i++) {
+          const petal = document.createElement("span");
+          petal.className = "falling-petal";
+          petal.style.setProperty("--x", `${((i * 5.73) + 0.9) % 100}%`);
+          petal.style.setProperty("--dur", `${5.4 + (i % 6) * 1.15}s`);
+          petal.style.setProperty("--delay", `${-((i * 0.31) % 11).toFixed(2)}s`);
+          petal.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (20 + (i % 6) * 14)}px`);
+          petal.style.setProperty("--w", `${8 + (i % 4) * 3.5}px`);
+          petal.style.setProperty("--h", `${6 + (i % 3) * 2.5}px`);
+          petal.style.setProperty("--petal-bg", petalGradients[i % petalGradients.length]);
+          frag.appendChild(petal);
+        }
+
+        field.appendChild(frag);
+      }
+
+      function dayToDateStr(day) {
+        const d = new Date(Date.UTC(2027, 0, day));
+        return d.toISOString().slice(0, 10);
+      }
+
+      function formatDisplayDate(day) {
+        const d = new Date(Date.UTC(2027, 0, day));
+        return d.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC"
+        });
+      }
+
+      function defaultEntry(day) {
+        const prayers = {};
+        PRAYERS.forEach((p) => (prayers[p] = "pending"));
+        return {
+          day,
+          date: dayToDateStr(day),
+          time: "21:30",
+          mood: "",
+          relationship: "",
+          wakeTime: "",
+          sleepTime: "",
+          prayers,
+          goodDoings: "",
+          wrongDoings: "",
+          meals: "",
+          personalNote: "",
+          improvement: "",
+          energy: 5,
+          studyMinutes: "",
+          nextDayPlan: "",
+          quranRead: false,
+          quranSurah: "",
+          quranJuz: "",
+          quranAyah: "",
+          quranNote: "",
+          gymMinutes: "",
+          gymFocus: "",
+          gymNotes: "",
+          saved: false
+        };
+      }
+
+      function buildDaySelect() {
+        const sel = $("daySelect");
+        sel.innerHTML = "";
+        for (let d = 1; d <= 365; d++) {
+          const opt = document.createElement("option");
+          opt.value = d;
+          opt.textContent = `Day ${d} (${formatDisplayDate(d)})`;
+          sel.appendChild(opt);
+        }
+      }
+
+      function buildSurahSelect() {
+        const sel = $("quranSurah");
+        sel.innerHTML = `<option value="">Select Surah</option>`;
+        SURAHS.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+        });
+      }
+
+      function buildPrayerGrid() {
+        const grid = $("prayerGrid");
+        grid.innerHTML = "";
+        PRAYERS.forEach((name) => {
+          const item = document.createElement("div");
+          item.className = "prayer-item";
+          item.innerHTML = `
+            <div class="prayer-name"><span>${name}</span><span id="pLabel_${name}" style="font-size:11px;color:var(--text-muted);">Pending</span></div>
+            <div class="prayer-status-row">
+              <button type="button" class="prayer-btn" data-prayer="${name}" data-status="done">On Time</button>
+              <button type="button" class="prayer-btn" data-prayer="${name}" data-status="late">Late/Qaza</button>
+            </div>
+          `;
+          grid.appendChild(item);
+        });
+      }
+
+      function computeSleepDuration(wake, sleep) {
+        if (!wake || !sleep) return "--";
+        const [wh, wm] = wake.split(":").map(Number);
+        const [sh, sm] = sleep.split(":").map(Number);
+        let wakeMin = wh * 60 + wm;
+        let sleepMin = sh * 60 + sm;
+        if (wakeMin < sleepMin) wakeMin += 1440;
+        const diff = wakeMin - sleepMin;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        return `${h}h ${m}m`;
+      }
+
+      function updatePrayerUI(prayers) {
+        let done = 0, late = 0, pending = 0;
+        PRAYERS.forEach((name) => {
+          const status = prayers[name] || "pending";
+          if (status === "done") done++;
+          else if (status === "late") late++;
+          else pending++;
+
+          const label = $(`pLabel_${name}`);
+          if (label) {
+            label.textContent = status === "done" ? "On Time" : status === "late" ? "Late/Qaza" : "Pending";
+          }
+          document.querySelectorAll(`.prayer-btn[data-prayer="${name}"]`).forEach((btn) => {
+            btn.classList.remove("active-done", "active-late");
+            if (btn.dataset.status === status && status === "done") btn.classList.add("active-done");
+            if (btn.dataset.status === status && status === "late") btn.classList.add("active-late");
+          });
+        });
+        $("prayerSummary").textContent = `Done: ${done}/5 • Late/Qaza: ${late} • Pending: ${pending}`;
+        syncPandaFromPrayers(prayers);
+      }
+
+      function updateGymStats(todayMinutes) {
+        let total = 0;
+        let days = 0;
+        Object.values(entries).forEach((e) => {
+          const m = Number(e && e.gymMinutes) || 0;
+          if (m > 0) {
+            total += m;
+            days++;
+          }
+        });
+        $("gymDayLabel").textContent = `Day ${currentDay}`;
+        $("gymTodayStat").textContent = `${Number(todayMinutes) || 0} min`;
+        $("gymTotalStat").textContent = `${total} min`;
+        $("gymDaysStat").textContent = String(days);
+      }
+
+      function setTab(tab) {
+        currentTab = tab === "gym" ? "gym" : "journal";
+        $("journalTab").hidden = currentTab !== "journal";
+        $("gymTab").hidden = currentTab !== "gym";
+        $("tabJournalBtn").classList.toggle("active", currentTab === "journal");
+        $("tabGymBtn").classList.toggle("active", currentTab === "gym");
+      }
+
+      function renderProfile() {
+        $("profileName").value = profile.name || "";
+        const initial = (profile.name || "M").trim().charAt(0).toUpperCase() || "M";
+        $("avatarInitials").textContent = initial;
+        if (profile.photo) {
+          $("avatarImg").src = profile.photo;
+          $("avatarBox").classList.add("has-img");
+        } else {
+          $("avatarImg").removeAttribute("src");
+          $("avatarBox").classList.remove("has-img");
+        }
+      }
+
+      function renderDay(day) {
+        currentDay = Math.min(365, Math.max(1, Number(day) || 1));
+        const e = { ...defaultEntry(currentDay), ...(entries[currentDay] || {}) };
+        e.prayers = { ...defaultEntry(currentDay).prayers, ...(e.prayers || {}) };
+
+        $("dayBadge").textContent = `Day ${currentDay} / 365`;
+        $("daySelect").value = String(currentDay);
+        $("dateInput").value = e.date || dayToDateStr(currentDay);
+        $("timeInput").value = e.time || "21:30";
+        $("moodSelect").value = e.mood || "";
+        $("relationshipSelect").value = e.relationship || "";
+        $("wakeTime").value = e.wakeTime || "";
+        $("sleepTime").value = e.sleepTime || "";
+        $("goodDoings").value = e.goodDoings || "";
+        $("wrongDoings").value = e.wrongDoings || "";
+        $("mealsInput").value = e.meals || "";
+        $("personalNote").value = e.personalNote || "";
+        $("improvementInput").value = e.improvement || "";
+        $("energyRange").value = e.energy ?? 5;
+        $("energyVal").textContent = `${e.energy ?? 5}/10`;
+        $("studyMinutes").value = e.studyMinutes ?? "";
+        $("nextDayPlan").value = e.nextDayPlan || "";
+        $("quranReadToggle").checked = Boolean(e.quranRead);
+        $("quranSurah").value = e.quranSurah || "";
+        $("quranJuz").value = e.quranJuz ?? "";
+        $("quranAyah").value = e.quranAyah || "";
+        $("quranNote").value = e.quranNote || "";
+        $("gymMinutes").value = e.gymMinutes ?? "";
+        $("gymFocus").value = e.gymFocus || "";
+        $("gymNotes").value = e.gymNotes || "";
+        $("sleepDurationLabel").textContent = `Duration: ${computeSleepDuration(e.wakeTime, e.sleepTime)}`;
+        $("saveStatus").textContent = e.saved ? "Saved in LocalStorage" : "Draft ready";
+
+        updatePrayerUI(e.prayers);
+        updateGymStats(e.gymMinutes);
+        updateProgress();
+      }
+
+      function collectCurrentEntry() {
+        const currentPrayers = {};
+        PRAYERS.forEach((name) => {
+          const active = document.querySelector(`.prayer-btn[data-prayer="${name}"].active-done, .prayer-btn[data-prayer="${name}"].active-late`);
+          currentPrayers[name] = active ? active.dataset.status : "pending";
+        });
+        return {
+          day: currentDay,
+          date: $("dateInput").value || dayToDateStr(currentDay),
+          time: $("timeInput").value || "21:30",
+          mood: $("moodSelect").value,
+          relationship: $("relationshipSelect").value,
+          wakeTime: $("wakeTime").value,
+          sleepTime: $("sleepTime").value,
+          prayers: currentPrayers,
+          goodDoings: $("goodDoings").value,
+          wrongDoings: $("wrongDoings").value,
+          meals: $("mealsInput").value,
+          personalNote: $("personalNote").value,
+          improvement: $("improvementInput").value,
+          energy: Number($("energyRange").value) || 5,
+          studyMinutes: $("studyMinutes").value,
+          nextDayPlan: $("nextDayPlan").value,
+          quranRead: $("quranReadToggle").checked,
+          quranSurah: $("quranSurah").value,
+          quranJuz: $("quranJuz").value,
+          quranAyah: $("quranAyah").value,
+          quranNote: $("quranNote").value,
+          gymMinutes: $("gymMinutes").value,
+          gymFocus: $("gymFocus").value,
+          gymNotes: $("gymNotes").value,
+          saved: true
+        };
+      }
+
+      function updateProgress() {
+        const savedCount = Object.values(entries).filter((x) => x && x.saved).length;
+        $("loggedCount").textContent = String(savedCount);
+        $("progressFill").style.width = `${(savedCount / 365) * 100}%`;
+      }
+
+      function showToast(msg, nextDayTarget = null) {
+        $("toastText").textContent = msg;
+        const btn = $("toastNextBtn");
+        if (nextDayTarget) {
+          btn.style.display = "inline-block";
+          btn.textContent = `Go to Day ${nextDayTarget} →`;
+          btn.onclick = () => {
+            renderDay(nextDayTarget);
+            $("toast").classList.remove("show");
+          };
+        } else {
+          btn.style.display = "none";
+        }
+        $("toast").classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => $("toast").classList.remove("show"), 4500);
+      }
+
+      function saveCurrentDay() {
+        const data = collectCurrentEntry();
+        entries[currentDay] = data;
+
+        if (currentDay < 365 && data.nextDayPlan && data.nextDayPlan.trim()) {
+          const next = { ...defaultEntry(currentDay + 1), ...(entries[currentDay + 1] || {}) };
+          if (!next.personalNote || !next.personalNote.trim()) {
+            next.personalNote = `Plan from Day ${currentDay}: ${data.nextDayPlan.trim()}`;
+            entries[currentDay + 1] = next;
+          }
+        }
+
+        saveJSON(STORAGE_KEY, entries);
+        updateGymStats(data.gymMinutes);
+        updateProgress();
+        $("saveStatus").textContent = "Saved in LocalStorage";
+
+        if ($("autoAdvanceToggle").checked && currentDay < 365) {
+          const nextDay = currentDay + 1;
+          renderDay(nextDay);
+          showToast(`Day ${data.day} saved • moved to Day ${nextDay}`);
+        } else {
+          const nextHint = currentDay < 365 ? currentDay + 1 : null;
+          showToast(`Day ${data.day} saved.`, nextHint);
+        }
+      }
+
+      function openOverview() {
+        const heat = $("heatmap");
+        heat.innerHTML = "";
+        for (let d = 1; d <= 365; d++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "heat-cell";
+          cell.title = `Day ${d} — ${formatDisplayDate(d)}`;
+          const e = entries[d];
+          if (e && e.saved) {
+            const allDone = PRAYERS.every((p) => e.prayers && e.prayers[p] === "done");
+            cell.classList.add(allDone ? "full-salah" : "saved");
+          }
+          if (d === currentDay) cell.classList.add("active");
+          cell.addEventListener("click", () => {
+            renderDay(d);
+            $("overviewModal").classList.remove("open");
+          });
+          heat.appendChild(cell);
+        }
+        $("overviewModal").classList.add("open");
+      }
+
+      $("tabJournalBtn").addEventListener("click", () => setTab("journal"));
+      $("tabGymBtn").addEventListener("click", () => setTab("gym"));
+
+      $("openCoverBtn").addEventListener("click", () => {
+        $("coverOverlay").classList.add("opening");
+        setTimeout(() => $("coverOverlay").classList.add("hidden"), 520);
+      });
+
+      $("prevDayBtn").addEventListener("click", () => renderDay(currentDay - 1));
+      $("nextDayBtn").addEventListener("click", () => renderDay(currentDay + 1));
+      $("daySelect").addEventListener("change", (e) => renderDay(Number(e.target.value)));
+      $("todayBtn").addEventListener("click", () => {
+        const now = new Date();
+        if (now.getFullYear() === 2027) {
+          const start = new Date(Date.UTC(2027, 0, 1));
+          const diff = Math.floor((Date.UTC(2027, now.getMonth(), now.getDate()) - start) / 86400000) + 1;
+          renderDay(diff);
+        } else {
+          renderDay(1);
+        }
+      });
+
+      $("prayerGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".prayer-btn");
+        if (!btn) return;
+        const prayer = btn.dataset.prayer;
+        const status = btn.dataset.status;
+        const wasActive = btn.classList.contains("active-done") || btn.classList.contains("active-late");
+        const nextStatus = wasActive ? "pending" : status;
+        const existing = { ...defaultEntry(currentDay).prayers, ...((entries[currentDay] && entries[currentDay].prayers) || {}) };
+        existing[prayer] = nextStatus;
+        entries[currentDay] = { ...defaultEntry(currentDay), ...(entries[currentDay] || {}), prayers: existing };
+        updatePrayerUI(existing);
+
+        if (nextStatus === "done") triggerPandaReaction("happy");
+        else if (nextStatus === "late") triggerPandaReaction("sad");
+      });
+
+      $("wakeTime").addEventListener("change", () => {
+        $("sleepDurationLabel").textContent = `Duration: ${computeSleepDuration($("wakeTime").value, $("sleepTime").value)}`;
+      });
+      $("sleepTime").addEventListener("change", () => {
+        $("sleepDurationLabel").textContent = `Duration: ${computeSleepDuration($("wakeTime").value, $("sleepTime").value)}`;
+      });
+      $("energyRange").addEventListener("input", () => {
+        $("energyVal").textContent = `${$("energyRange").value}/10`;
+      });
+      $("gymMinutes").addEventListener("input", (e) => {
+        $("gymTodayStat").textContent = `${Number(e.target.value) || 0} min`;
+      });
+
+      $("profileName").addEventListener("input", (e) => {
+        profile.name = e.target.value;
+        saveJSON(PROFILE_KEY, profile);
+        renderProfile();
+      });
+      $("photoInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          profile.photo = String(reader.result || "");
+          saveJSON(PROFILE_KEY, profile);
+          renderProfile();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      $("saveDayBtn").addEventListener("click", saveCurrentDay);
+      $("clearDayBtn").addEventListener("click", () => {
+        delete entries[currentDay];
+        saveJSON(STORAGE_KEY, entries);
+        renderDay(currentDay);
+        showToast(`Day ${currentDay} cleared.`);
+      });
+
+      $("overviewBtn").addEventListener("click", openOverview);
+      $("closeModalBtn").addEventListener("click", () => $("overviewModal").classList.remove("open"));
+      $("overviewModal").addEventListener("click", (e) => {
+        if (e.target === $("overviewModal")) $("overviewModal").classList.remove("open");
+      });
+
+      $("exportBtn").addEventListener("click", () => {
+        const payload = JSON.stringify({ year: 2027, profile, entries }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "muhasabah-2027-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $("importBtn").addEventListener("click", () => $("importFile").click());
+      $("importFile").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (parsed.entries) {
+              entries = parsed.entries;
+              saveJSON(STORAGE_KEY, entries);
+            }
+            if (parsed.profile) {
+              profile = parsed.profile;
+              saveJSON(PROFILE_KEY, profile);
+            }
+            renderProfile();
+            renderDay(currentDay);
+            showToast("Backup imported.");
+          } catch {
+            showToast("Invalid JSON backup.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      setInterval(() => {
+        const now = new Date();
+        const clock = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        $("dateMeta").textContent = `${formatDisplayDate(currentDay)} • Live Clock: ${clock}`;
+      }, 1000);
+
+      seedFallingBlossoms();
+      buildDaySelect();
+      buildSurahSelect();
+      buildPrayerGrid();
+      renderProfile();
+      renderDay(1);
+    })();
+  </script>
+</body>
+</html>
